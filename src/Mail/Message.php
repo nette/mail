@@ -360,7 +360,7 @@ class Message extends MimePart
 				->setEncoding(preg_match('#[^\n]{990}#', $mail->htmlBody)
 					? self::EncodingQuotedPrintable
 					: (preg_match('#[\x80-\xFF]#', $mail->htmlBody) ? self::Encoding8Bit : self::Encoding7Bit))
-				->setBody($mail->htmlBody);
+				->setBody(preg_replace('#\r?\n#', self::EOL, $mail->htmlBody));
 		}
 
 		$text = $mail->getBody();
@@ -369,7 +369,7 @@ class Message extends MimePart
 			->setEncoding(preg_match('#[^\n]{990}#', $text)
 				? self::EncodingQuotedPrintable
 				: (preg_match('#[\x80-\xFF]#', $text) ? self::Encoding8Bit : self::Encoding7Bit))
-			->setBody($text);
+			->setBody(preg_replace('#\r?\n#', self::EOL, $text));
 
 		return $mail;
 	}

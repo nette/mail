@@ -37,7 +37,7 @@ coerced in `createAttachment`: `message/rfc822` → `application/octet-stream`,
 
 ## Content-Transfer-Encoding is content-sniffed — and `7bit` deletes bytes
 
-For each text/HTML body, the encoding is chosen (identically in three places):
+For each text/HTML body, the encoding is chosen (identically in two places):
 
 - a line **≥ 990 chars** → `quoted-printable` (stays under the 998-octet SMTP line
   limit);
@@ -48,7 +48,9 @@ The trap lives in `MimePart::getEncodedMessage`: **`7bit` silently strips all
 high bytes** (`preg_replace('#[\x80-\xFF]+#', '', $body)`, then falls through to
 the `8bit` newline normalization). So the encoding choice is not cosmetic — force
 `7bit` on non-ASCII content and characters vanish from the sent mail. `8bit`
-normalizes `\n`→CRLF and drops `\0`/stray `\r`.
+normalizes `\n`→CRLF and drops `\0`/stray `\r`. `quoted-printable` changes nothing,
+so that an attachment stays byte-exact, and only CRLF becomes a line break in it (a
+lone `\n` is sent as `=0A`); that is why `build()` hands both bodies over with CRLF.
 
 Sub-parts are serialized recursively; a `boundary=` is appended to `Content-Type`
 **only when the part actually has children**, and children are wrapped in
