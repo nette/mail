@@ -15,7 +15,6 @@ use function ini_get;
 
 /**
  * Mail extension for Nette DI.
- *
  * @property object{
  *     debugger: bool|null,
  *     file: string|null,

@@ -14,7 +14,6 @@ use function is_array, is_string;
 
 /**
  * Represents an email message with support for HTML body, attachments, and embedded files.
- *
  * @property-deprecated   string $subject
  * @property-deprecated   string $htmlBody
  */

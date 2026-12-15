@@ -14,7 +14,6 @@ use function function_exists, is_array, is_string, sprintf, strlen;
 
 /**
  * MIME message part.
- *
  * @property-deprecated   string $body
  */
 class MimePart
