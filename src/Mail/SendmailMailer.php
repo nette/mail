@@ -59,8 +59,12 @@ class SendmailMailer implements Mailer
 		$headers = implode(Message::EOL, $lines);
 
 		$cmd = $this->commandArgs;
-		if ($this->envelopeSender && ($from = $mail->getFrom())) {
-			$cmd .= ' -f' . key($from);
+		if (
+			$this->envelopeSender
+			&& ($from = $mail->getFrom())
+			&& self::isShellSafe($sender = (string) key($from))
+		) {
+			$cmd .= ' -f' . $sender;
 		}
 
 		$this->invokeMail(
@@ -70,6 +74,16 @@ class SendmailMailer implements Mailer
 			$headers,
 			$cmd,
 		);
+	}
+
+
+	/**
+	 * mail() escapes the extra parameters with escapeshellcmd(), which keeps spaces and paired quotes,
+	 * so an otherwise valid address with a quoted local part could inject further sendmail options.
+	 */
+	private static function isShellSafe(string $address): bool
+	{
+		return (bool) preg_match('#^[a-z0-9_.+=-]+@[a-z0-9.-]+$#Di', $address);
 	}
 
 

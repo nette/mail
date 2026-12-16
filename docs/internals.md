@@ -234,7 +234,10 @@ so `SendmailMailer::send` removes both (in any spelling, with their folded
 continuation lines) from the generated header block,
 **after** DKIM signing, so the signature still covers them. The envelope sender
 (`-f` + first `From` address) is appended to `commandArgs` automatically unless
-disabled via `setEnvelopeSender(false)`.
+disabled via `setEnvelopeSender(false)`. `mail()` runs the extra parameters through
+`escapeshellcmd()`, which keeps spaces and paired quotes, so a valid address with a
+quoted local part would split into sendmail options of its own; only an address
+matching `[a-z0-9_.+=-]+@[a-z0-9.-]+` becomes `-f`, any other stays in `From` only.
 
 ## Interceptor: redirect rewrites a clone, `$onSent` gets the original
 
