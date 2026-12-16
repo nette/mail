@@ -479,7 +479,7 @@ class CssInliner
 					}
 				}
 
-				if ($i < $count && $tokens[$i][0] === ';') {
+				if ($tokens[$i][0] === ';') {
 					$i++;
 				}
 			}
