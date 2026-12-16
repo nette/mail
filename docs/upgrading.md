@@ -1,5 +1,9 @@
 # Upgrading nette/mail
 
+## 4.2.4
+
+- **Changed** `Nette\Mail\SendmailMailer::send()` now passes the `From` address as the `-f` envelope sender only when it is a plain address made of letters, digits and `_.+=-` with a domain of letters, digits, dots and hyphens; previously every `From` address was passed, so a sender with a quoted local part or other special characters now keeps the default envelope sender of sendmail; set a fixed address of your own with `Nette\Mail\SendmailMailer::$commandArgs` if you rely on it (b1629216)
+
 ## 4.2.3
 
 - **Changed** `$encryption` of `Nette\Mail\SmtpMailer::__construct()` now throws `Nette\InvalidArgumentException` for any value other than `'ssl'`, `'tls'` or `null`, which also applies to a dynamic `mail.encryption` the schema cannot check; previously such a value, including `'TLS'`, `'starttls'` or an empty string, silently meant an unencrypted connection; pass `null` for an unencrypted connection (08be82b4)
