@@ -255,6 +255,14 @@ class MimePart
 		if ($body !== '') {
 			switch ($this->getEncoding()) {
 				case self::EncodingQuotedPrintable:
+					$contentType = $this->getHeader('Content-Type');
+					if (is_string($contentType) && preg_match('#^text/#Ai', $contentType)) {
+						// RFC 2045 §6.7: hard line breaks in a text body must be a CRLF, not an
+						// encoded =0A; so normalize line endings before encoding, as 7bit/8bit do
+						$body = str_replace(["\x00", "\r"], '', $body);
+						$body = str_replace("\n", self::EOL, $body);
+					}
+
 					$output .= quoted_printable_encode($body);
 					break;
 
