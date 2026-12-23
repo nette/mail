@@ -1,6 +1,9 @@
 Nette Mail: Sending E-mails
 ===========================
 
+> [!WARNING]
+> Version 2.4 has reached its end of support. Please upgrade to the [latest version](https://github.com/nette/mail).
+
 Almost every web application needs to send e-mails, whether newsletters or order confirmations. That's why Nette Framework provides necessary tools.
 
 It requires PHP version 5.6 and supports PHP up to 8.0.
