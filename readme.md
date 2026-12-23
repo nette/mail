@@ -1,6 +1,9 @@
 Nette Mail: Sending E-mails
 ===========================
 
+> [!WARNING]
+> Version 3.0 has reached its end of support. Please upgrade to the [latest version](https://github.com/nette/mail).
+
 Introduction
 ------------
 
