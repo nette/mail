@@ -43,6 +43,14 @@ It requires PHP version 8.2 and supports PHP up to 8.6.
  <!---->
 
 
+Supported Versions
+------------------
+
+Version **4.2** is supported. Versions 4.1 and older have reached their end of support and receive no further fixes.
+
+ <!---->
+
+
 Creating Emails
 ===============
 
