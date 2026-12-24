@@ -252,6 +252,21 @@ test('url with very long quoted content (JIT stack limit)', function () use ($T_
 });
 
 
+test('unterminated url with a long run of spaces (backtrack limit)', function () {
+	Assert::exception(
+		fn() => tokenize('url(' . str_repeat(' ', 10_000) . '"'),
+		Nette\InvalidArgumentException::class,
+		"Unexpected '\"' at offset 10004 in CSS.",
+	);
+});
+
+
+test('comment with many stars (JIT stack limit)', function () use ($T_Comment) {
+	$input = '/*' . str_repeat(' *', 100_000) . '/';
+	Assert::same([[$T_Comment, $input]], tokenize($input));
+});
+
+
 test('string with very long content (JIT stack limit)', function () use ($T_String) {
 	$content = str_repeat('x', 100_000);
 	$input = '"' . $content . '"';
