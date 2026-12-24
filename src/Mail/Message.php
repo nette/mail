@@ -139,7 +139,7 @@ class Message extends MimePart
 	 */
 	private function formatEmail(string $email, ?string $name = null): array
 	{
-		if (!$name && preg_match('#^(.+) +<(.*)>$#D', $email, $matches)) {
+		if (!$name && preg_match('#^(?=.*>$)(.+) <(.*)>$#D', $email, $matches)) { // (?=.*>$) prevents quadratic time
 			[, $name, $email] = $matches;
 			$name = stripslashes($name);
 			$tmp = substr($name, 1, -1);
