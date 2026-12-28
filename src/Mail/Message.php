@@ -218,8 +218,17 @@ class Message extends MimePart
 			);
 			foreach (array_reverse($matches) as $m) {
 				$file = rtrim($basePath, '/\\') . '/' . (isset($m[4]) ? $m[4][0] : urldecode($m[3][0]));
+				if (isset($m[4]) && !self::isPlaceholderImage($m[4][0], $file)) { // [[...]] may be plain text
+					continue;
+				}
+
 				if (!isset($cids[$file])) {
-					$cids[$file] = substr($this->addEmbeddedFile($file)->getHeader('Content-ID'), 1, -1);
+					$type = self::detectType($file);
+					if (!preg_match('#^(image/|font/|application/((x-)?font-|vnd\.ms-(opentype|fontobject)))#', $type)) { // the path may come from a user
+						throw new Nette\InvalidArgumentException("File '$file' is neither an image nor a font (detected as $type), so it cannot be embedded.");
+					}
+
+					$cids[$file] = substr($this->addEmbeddedFile($file, null, $type)->getHeader('Content-ID'), 1, -1);
 				}
 
 				$html = substr_replace(
@@ -244,6 +253,33 @@ class Message extends MimePart
 		}
 
 		return $this;
+	}
+
+
+	private static function isPlaceholderImage(string $name, string $file): bool
+	{
+		return strpos("/$name/", '/../') === false
+			&& is_file($file)
+			&& is_readable($file)
+			&& strncmp(self::detectType($file), 'image/', 6) === 0;
+	}
+
+
+	private static function detectType(string $file): string
+	{
+		$content = Nette\Utils\FileSystem::read($file);
+		foreach ([ // older PHP does not recognize them
+			'image/svg+xml' => '#^\s*+(?><!--.*?-->\s*+)*+<svg\b#s',
+			'image/avif' => '#^.{4}ftypavi[fs]#s',
+			'font/woff' => '#^wOFF#',
+			'font/woff2' => '#^wOF2#',
+		] as $type => $pattern) {
+			if (preg_match($pattern, $content)) {
+				return $type;
+			}
+		}
+
+		return (string) finfo_buffer(finfo_open(FILEINFO_MIME_TYPE), $content);
 	}
 
 
