@@ -32,7 +32,8 @@ class HtmlComposer
 	 * Enables embedding of local images referenced in HTML. The path is the base directory
 	 * for resolving relative image references in <img src>, <body background>, url(...) in
 	 * style attributes/<style> tags, and the [[file]] placeholder. The placeholder embeds only
-	 * an image inside the base directory, otherwise it is left as text.
+	 * an image inside the base directory, otherwise it is left as text. The other references may
+	 * lead outside of it, but only to an image or a font, otherwise an exception is thrown.
 	 */
 	public function embedImages(string $basePath): static
 	{
@@ -130,7 +131,12 @@ class HtmlComposer
 			}
 
 			if (!isset($cids[$file])) {
-				$contentId = $mail->addEmbeddedFile($file)->getHeader('Content-ID');
+				$type = self::detectType($file);
+				if (!preg_match('#^(image/|font/|application/vnd\.ms-(opentype|fontobject))#', $type)) { // the path may come from a user
+					throw new Nette\InvalidArgumentException("File '$file' is neither an image nor a font (detected as $type), so it cannot be embedded.");
+				}
+
+				$contentId = $mail->addEmbeddedFile($file, contentType: $type)->getHeader('Content-ID');
 				$cids[$file] = is_string($contentId) ? substr($contentId, 1, -1) : '';
 			}
 
@@ -149,6 +155,16 @@ class HtmlComposer
 	{
 		return !str_contains("/$name/", '/../')
 			&& is_file($file)
-			&& str_starts_with((string) mime_content_type($file), 'image/');
+			&& is_readable($file)
+			&& str_starts_with(self::detectType($file), 'image/');
+	}
+
+
+	private static function detectType(string $file): string
+	{
+		$content = Nette\Utils\FileSystem::read($file);
+		return preg_match('#^\s*+(?><!--.*?-->\s*+)*+<svg\b#s', $content)
+			? 'image/svg+xml' // PHP takes an SVG starting with a comment for plain text
+			: (string) (new \finfo(FILEINFO_MIME_TYPE))->buffer($content);
 	}
 }

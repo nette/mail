@@ -113,7 +113,10 @@ file per unique path (matches are replaced in reverse to keep byte offsets valid
 `[[file]]` can come from escaped user text, so it embeds only an image inside the
 base path (no `..` segment); anything else is left as text. The check is lexical
 on purpose: symlinks inside the base path are followed, like a shared `images/`
-directory of a deployment.
+directory of a deployment. The other references are written by the template, which
+may point to `../images/`, but the value of a `src` can still come from a user, so
+a file that is neither an image nor a font throws. It throws **before** the file is
+added to the message, which could otherwise still be sent with it.
 
 ## CssInliner: per-property cascade, silent selectors, re-serialized output
 
