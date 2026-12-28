@@ -84,7 +84,6 @@ class DkimSigner implements Signer
 				'v' => '1',
 				'a' => 'rsa-sha256',
 				'q' => 'dns/txt',
-				'l' => strlen($body),
 				's' => $this->selector,
 				't' => $this->getTime(),
 				'c' => 'relaxed/simple',
