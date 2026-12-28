@@ -1,5 +1,10 @@
 # Upgrading nette/mail
 
+## 4.2.5
+
+- **Changed** `Nette\Mail\HtmlComposer::embedImages()` now accepts only an image or a font in `<img src>`, `<body background>` and `url(...)`, which also applies to `Nette\Mail\Message::setHtmlBody()` with `$basePath`; a reference to any other existing file throws `Nette\InvalidArgumentException` when the body is set; previously any file was embedded; use `Nette\Mail\Message::addEmbeddedFile()` for another file (251fac29)
+- **Changed** `Nette\Mail\Message::build()` now converts line breaks of the text and HTML body to CRLF, so `getBody()` of a built message or of its parts returns CRLF; previously a lone LF was kept; affects code reading the bodies of a built message, the message itself returns them unchanged (11d9f9ab)
+
 ## 4.2.4
 
 - **Changed** `Nette\Mail\SendmailMailer::send()` now passes the `From` address as the `-f` envelope sender only when it is a plain address made of letters, digits and `_.+=-` with a domain of letters, digits, dots and hyphens; previously every `From` address was passed, so a sender with a quoted local part or other special characters now keeps the default envelope sender of sendmail; set a fixed address of your own with `Nette\Mail\SendmailMailer::$commandArgs` if you rely on it (b1629216)
@@ -35,6 +40,10 @@
 
 - **Signature** `Nette\Mail\MimePart::getHeader()`: returns `string|array|null` instead of `mixed`; affects subclasses overriding it (968122d8)
 
+## 4.0.5
+
+- **Changed** `Nette\Mail\SendmailMailer::send()` now passes the `From` address as the `-f` envelope sender only when it is a plain address made of letters, digits and `_.+=-` with a domain of letters, digits, dots and hyphens; previously every `From` address was passed; set a fixed address of your own with `Nette\Mail\SendmailMailer::$commandArgs` if you rely on another one; also in 4.2.4 (700278f8)
+
 ## 4.0.4
 
 - **Deprecated** `Nette\Mail\Message::HIGH`: use `Nette\Mail\Message::High`; the constant now carries `#[\Deprecated]`, so on PHP 8.4+ using the old name triggers `E_USER_DEPRECATED` (alias since 4.0.0) (2ce92d33)
@@ -68,6 +77,11 @@
 - **Changed** `Nette\Mail\SendmailMailer::send()` passes `-f` with the address from the `From` header as an extra argument to `mail()`; previously only `Nette\Mail\SendmailMailer::$commandArgs` was passed, so remove a `-f` flag you set there yourself (0e236e47)
 - **Config** `mail.dkim.domain`: now required; previously optional (49045461)
 - **Config** `mail.dkim.selector`: now required; previously optional (49045461)
+
+## 3.1.12
+
+- **Changed** `Nette\Mail\Message::setHtmlBody()` with `$basePath` now embeds only images and fonts; the `[[file]]` placeholder only an image inside the base path, otherwise it is left as text; a reference to any other existing file in `<img src>`, `<body background>` or `url(...)` throws `Nette\InvalidArgumentException`; previously any file was embedded, including one reached through `..`; use `Nette\Mail\Message::addEmbeddedFile()` for another file; also in 4.0.5 (149403ea)
+- **Changed** `Nette\Mail\DkimSigner` no longer emits the `l=` body-length tag, so the signature covers the whole body; previously content appended after the signed length was still accepted by the receiver; also in 4.0.5 (3a169b6d)
 
 ## 3.1.10
 
