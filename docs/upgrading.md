@@ -42,7 +42,7 @@
 
 ## 4.0.5
 
-- **Changed** `Nette\Mail\SendmailMailer::send()` now passes the `From` address as the `-f` envelope sender only when it is a plain address made of letters, digits and `_.+=-` with a domain of letters, digits, dots and hyphens; previously every `From` address was passed; set a fixed address of your own with `Nette\Mail\SendmailMailer::$commandArgs` if you rely on another one; also in 4.2.4 (700278f8)
+- **Changed** `Nette\Mail\SendmailMailer::send()` now passes the `From` address as the `-f` envelope sender only when it is a plain address made of letters, digits and `_.+=-` with a domain of letters, digits, dots and hyphens; previously every `From` address was passed; set a fixed address of your own with `Nette\Mail\SendmailMailer::$commandArgs` if you rely on another one; also in 4.2.4 (ef0b84b9)
 
 ## 4.0.4
 
@@ -80,8 +80,8 @@
 
 ## 3.1.12
 
-- **Changed** `Nette\Mail\Message::setHtmlBody()` with `$basePath` now embeds only images and fonts; the `[[file]]` placeholder only an image inside the base path, otherwise it is left as text; a reference to any other existing file in `<img src>`, `<body background>` or `url(...)` throws `Nette\InvalidArgumentException`; previously any file was embedded, including one reached through `..`; use `Nette\Mail\Message::addEmbeddedFile()` for another file; also in 4.0.5 (149403ea)
-- **Changed** `Nette\Mail\DkimSigner` no longer emits the `l=` body-length tag, so the signature covers the whole body; previously content appended after the signed length was still accepted by the receiver; also in 4.0.5 (3a169b6d)
+- **Changed** `Nette\Mail\Message::setHtmlBody()` with `$basePath` now embeds only images and fonts; the `[[file]]` placeholder only an image inside the base path, otherwise it is left as text; a reference to any other existing file in `<img src>`, `<body background>` or `url(...)` throws `Nette\InvalidArgumentException`; previously any file was embedded, including one reached through `..`; use `Nette\Mail\Message::addEmbeddedFile()` for another file; also in 4.0.5 (88ec9a9c)
+- **Changed** `Nette\Mail\DkimSigner` no longer emits the `l=` body-length tag, so the signature covers the whole body; previously content appended after the signed length was still accepted by the receiver; also in 4.0.5 (ec1ff290)
 
 ## 3.1.10
 
